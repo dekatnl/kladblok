@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speelblok">
+<meta name="theme-color" content="#fffaf0">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Speelblok</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{--ink:#17254a;--blue:#3555ed;--red:#fc4c62;--sun:#ffca38;--paper:#fffaf0}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(#617bb018 1px,transparent 1px),linear-gradient(90deg,#617bb018 1px,transparent 1px);background-size:24px 24px;font:600 16px/1.35 ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+main{width:min(100%,520px);margin:auto;height:100vh;height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 15px);display:flex;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:none}
+main>*{flex-shrink:0}
+button,input{font:inherit;color:inherit;border:2px solid var(--ink);background:#fff;border-radius:16px;padding:10px;min-height:48px;box-shadow:0 3px var(--ink);cursor:pointer;font-weight:800}
+button:active{translate:0 2px;box-shadow:none}button:disabled{opacity:.55;cursor:default}
+.primary,.picked{background:var(--blue);color:white}.primary{font-size:18px;min-height:55px}
+header,.row,.tag,.status{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;font-size:19px;font-weight:900}header button{width:48px;display:grid;place-items:center;padding:0}
+svg{display:block;width:100%;overflow:visible}
+header svg{width:23px}
+h1,h2,p{margin:0}h1{font-size:clamp(43px,13vw,68px);font-weight:1000;line-height:1;letter-spacing:-.075em;transform:rotate(-4deg);margin:14px 0 20px}
+h1 span{color:var(--blue);position:relative}h1 span:after{content:'';position:absolute;bottom:-4px;left:2%;width:100%;height:8px;background:var(--sun);border-radius:100%;transform:rotate(2deg)}
+h2{font-size:clamp(26px,7vw,32px);letter-spacing:-1px;line-height:1.12}
+.hero{margin:auto 0 3vh;text-align:center}
+.tag{justify-content:center;text-transform:uppercase;letter-spacing:2.5px;font-size:11px;font-weight:900}
+.tag:before,.tag:after{content:'';width:25px;height:2px;background:currentColor}
+.card{display:flex;align-items:center;gap:5%;text-align:left;padding:10px 14px;min-height:clamp(105px,15dvh,145px);border:2.5px solid var(--ink);border-radius:24px;box-shadow:0 5px var(--ink);font-size:clamp(23px,6.6vw,32px);letter-spacing:-1px;font-weight:950}
+.card svg{width:29%;flex:none;transform:rotate(-6deg)}
+.card small{display:block;font-size:13px;font-weight:700;letter-spacing:0;margin-top:3px}
+.card:after{content:'›';margin-left:auto;font-size:32px}
+.c0{background:#a6e9ff}.c1{background:#ffe287}.c2{background:#ffb8c5}
+.home{gap:clamp(14px,2.4dvh,24px)}
+.note,p{color:#485674;font-size:14px;line-height:1.48}
+.note{text-align:center;margin:14px 0 auto}
+.box{padding:18px;background:#ffffffdf;border:2px solid var(--ink);border-radius:22px;box-shadow:0 4px var(--ink);display:grid;gap:14px}
+.box>svg{width:104px;margin:auto}
+.row>*{flex:1;min-width:0;padding-inline:4px}
+.row button{font-size:15px}
+.dot{display:inline-block;width:17px;height:17px;border-radius:50%;border:2px solid var(--ink);vertical-align:-3px;margin-right:6px}
+.label{font-size:13px;font-weight:900;letter-spacing:.5px;margin-top:6px}
+.push{margin-top:auto}
+.status{background:white;border:2px solid var(--ink);border-radius:16px;padding:12px;justify-content:center;text-align:center;min-height:54px;font-weight:900;font-size:18px}
+.scores{display:flex;justify-content:space-around;font-size:15px}
+.board{width:min(100%,54dvh);align-self:center;position:relative;margin:auto 0;touch-action:none}
+.board *{touch-action:none}
+#dots{background:#ffffffbd;border-radius:20px;box-shadow:0 2px 12px #17254a15}
+#four{border-radius:22px;background:#3258da;border:3px solid var(--ink);box-shadow:0 6px var(--ink);padding:4px}
+#four svg{overflow:hidden;border-radius:16px}
+#four .drop{animation:land .31s cubic-bezier(.4,0,.7,1)}
+@keyframes land{from{transform:translateY(var(--fall))}to{transform:translateY(0)}}
+input{width:100%;text-transform:uppercase;letter-spacing:3px;user-select:text;-webkit-user-select:text;text-align:center}
+.letters{display:flex;gap:4px;justify-content:center}
+.letters button{min-width:0;flex:1;max-width:48px;border-radius:9px;padding:0;font-size:clamp(14px,4.4vw,25px)}
+.letters button:disabled{opacity:1;background:#a5edd5}
+.lengths{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.lengths button{padding:0;border-radius:12px}
+.gallows{height:min(33dvh,285px);margin:auto 0}
+.wrong{background:#ffb6bf}
+dialog{color:var(--ink);width:min(90%,350px);border:2px solid;border-radius:22px;background:var(--paper);padding:22px;box-shadow:0 6px}
+dialog::backdrop{background:#121c3e99}dialog p{margin:12px 0 18px}
+@media(max-height:710px){main{gap:9px}.hero{margin:12px 0}.card{min-height:96px}.box{padding:12px;gap:8px}.box>svg{width:70px}.board{width:min(100%,49dvh)}.gallows{height:26dvh}}
+@media(orientation:landscape) and (max-height:550px){main{width:min(96%,850px);padding-inline:max(15px,env(safe-area-inset-left));height:auto;min-height:100dvh}main.play{display:grid;grid-template-columns:1fr min(48vw,88dvh);align-content:center;align-items:center}.play .board,.play .gallows{grid-area:1/2/9/3;width:100%;height:auto}.play .gallows{height:72dvh}.home{display:grid;grid-template-columns:repeat(3,1fr);align-content:center}.hero,.note{grid-column:1/-1}.card{display:block;text-align:center;font-size:22px}.card svg{width:40%;margin:auto}.card:after{display:none}.hero h1{font-size:40px}}
+</style></head>
+<body><main id="app"></main><dialog id="modal"><h2>Spel verlaten?</h2><p>Je huidige potje stopt als je teruggaat.</p><div class="row"><button id="stay">Blijven</button><button class="primary" id="leave">Verlaten</button></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),titles=['Dots','Galgje','Vier op een rij'],ink='#17254a',red='#fc4c62',blue='#277cf3',yellow='#ffcb34'
+const range=n=>Array.from({length:n},(_,i)=>i),pick=a=>a[Math.floor(Math.random()*a.length)]
+const svg=(body,view='0 0 100 100')=>'<svg aria-hidden="true" viewBox="'+view+'">'+body+'</svg>'
+const disc=(x,y,r,c,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+extra+'/>'
+const line=(x,y,u,v,c=ink,w=4)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+function art(i){
+ if(!i)return svg('<path fill="#fff" d="M10 10H90V90H10Z"/><path fill="'+red+'" d="M10 10H50V50H10Z"/><path fill="'+blue+'" d="M50 50H90V90H50Z"/>'+[10,50,90].map(x=>line(x,10,x,90)+line(10,x,90,x)).join('')+range(9).map(j=>disc(10+j%3*40,10+Math.floor(j/3)*40,6,ink)).join(''))
+ if(i===1)return svg('<g stroke="'+ink+'" stroke-width="4" fill="none" stroke-linecap="round"><path d="M9 92H90M23 92V9H64V22M23 34L46 9"/><circle cx="64" cy="35" r="13" fill="white"/><path d="M64 49V69L51 84M64 69L78 84M47 50L64 58L82 47M60 38Q64 42 68 38"/></g>'+disc(60,32,1.8,ink)+disc(68,32,1.8,ink))
+ return svg('<rect x="3" y="12" width="94" height="76" rx="10" fill="#3555ed" stroke="'+ink+'" stroke-width="4"/>'+range(12).map(j=>disc(17+j%4*22,28+Math.floor(j/4)*22,9,[0,1,3,6].includes(j)?'#fff':[2,5,8,11].includes(j)?red:yellow,'stroke="'+ink+'" stroke-width="2"')).join(''))
+}
+const btn=(a,t,c='')=>'<button data-a="'+a+'" class="'+c+'">'+t+'</button>'
+let kind=0,ai=false,size=5,start=1,flip=false,turn,done=false,active=false,timer,locked=false,dest
+function renderPage(html,cls=''){app.className=cls;app.innerHTML=html;app.scrollTop=0;window.scrollTo(0,0)}
+function showHome(){clearTimeout(timer);active=false;locked=false;renderPage('<div class="hero"><div class="tag">Drie spellen op papier</div><h1>Speel<span>blok</span></h1></div>'+titles.map((t,i)=>btn('open'+i,art(i)+'<div>'+t+'<small>'+['Verover de vakjes','Raad het woord','Ook ondersteboven'][i]+'</small></div>','card c'+i)).join('')+'<div class="note">Speel samen op één scherm<br>of daag de computer uit bij Dots en Vier op een rij.</div>','home')}
+function head(){return '<header><button aria-label="Hoofdmenu" data-a="home">'+svg('<path d="M3 11L12 3L21 11V21H15V14H9V21H3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>','0 0 24 24')+'</button>'+titles[kind]+'<button aria-label="Spelinstellingen" data-a="setup">'+svg('<g stroke="currentColor" stroke-width="2" fill="white"><path d="M2 7H22M2 17H22"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></g>','0 0 24 24')+'</button></header>'}
+function color(p){return p===1?red:kind===0?blue:yellow}
+function nameOf(p){return p===1?'Rood':kind===0?'Blauw':'Geel'}
+function who(p){return '<span><i class="dot" style="background:'+color(p)+'"></i>'+nameOf(p)+(ai?(p===start?' (jij)':' (AI)'):'')+'</span>'}
+function choices(a,items,sel){return '<div class="row">'+items.map((s,i)=>btn(a+i,s,sel===i?'picked':'')).join('')+'</div>'}
+function setup(){
+ active=false;clearTimeout(timer);locked=false
+ if(kind===1)return wordSetup()
+ renderPage(head()+'<div class="box">'+art(kind)+'<p>'+(kind===0?'Tik tussen twee stippen om een lijn te zetten. Sluit je een vakje, dan krijg je een punt en mag je nog eens. De meeste vakjes winnen.':'Tik op een kolom. Maak als eerste een lijn van vier, horizontaal, verticaal of schuin.')+'</p></div><div class="label">Tegen wie speel je?</div>'+choices('ai',['Samen','Computer'],+ai)+'<div class="label">'+(kind===0?'Aantal vakjes':'Spelvariant')+'</div>'+(kind===0?choices('size',['3 × 3','5 × 5','8 × 8'],[3,5,8].indexOf(size)):choices('variant',['Klassiek','Ondersteboven'],+flip)+(flip?'<p>Iedere speler mag één keer draaien in plaats van een schijf te plaatsen. Na de halve draai vallen alle schijven naar beneden.</p>':''))+'<div class="label">'+(ai?'Jij begint. Kies je kleur.':'Welke kleur begint?')+'</div>'+choices('start',[1,2].map(p=>'<i class="dot" style="background:'+color(p)+'"></i>'+nameOf(p)),start-1)+btn('go','Start spel','primary push'))
+}
+function run(){clearTimeout(timer);active=true;done=locked=false;turn=start;if(kind===0)initDots();else if(kind===2)initFour();else startWord()}
+function turnDisplay(){return '<div class="status">'+(done?done:who(turn)+(ai&&turn!==start?' denkt…':' aan zet'))+'</div>'}
+function again(){return done?'<div class="row">'+btn('setup','Instellingen')+btn('go','Nog een keer','primary')+'</div>':''}
+function queue(){
+ if(!done&&ai&&turn!==start){locked=true;timer=setTimeout(()=>{locked=false;if(kind===0)drawEdge(dotAI());else moveFour(chooseFour())},480)}
+}
+let edges,cells,points
+function initDots(){
+ edges=[];cells=[];points=[0,0,0]
+ for(let y=0;y<=size;y++)for(let x=0;x<=size;x++)for(let d=0;d<2;d++){
+ let u=x+1-d,v=y+d;if(u>size||v>size)continue
+ edges.push({x,y,u,v,p:0,adj:[]})}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+ let sides=edges.filter(e=>e.x>=x&&e.y>=y&&e.u<=x+1&&e.v<=y+1)
+ let c={x,y,sides,p:0};cells.push(c);sides.forEach(e=>e.adj.push(c))}
+ showDots()
+}
+function showDots(){
+ let h=cells.map(c=>'<rect x="'+(c.x+.05)+'" y="'+(c.y+.05)+'" width=".9" height=".9" rx=".12" fill="'+(c.p?color(c.p):'#e9edf4')+'" opacity=".78"/>').join('')
+ for(let e of edges)h+=line(e.x,e.y,e.u,e.v,e.p?color(e.p):'#cdd6e2',e.p?.135:.036)
+ for(let y=0;y<=size;y++)for(let x=0;x<=size;x++)h+=disc(x,y,.111,ink)
+ renderPage(head()+turnDisplay()+'<div class="scores">'+[1,2].map(p=>who(p)+' '+points[p]).join('')+'</div><div id="dots" class="board">'+svg(h,'-.45 -.45 '+(size+.9)+' '+(size+.9))+'</div>'+(again()||'<p class="note">Tik tussen twee stippen.<br>Een vakje geeft een extra beurt.</p>'),'play')
+ $('dots').onpointerup=e=>{
+ if(done||locked||!e.isPrimary)return
+ let r=$('dots').getBoundingClientRect(),x=(e.clientX-r.left)*(size+.9)/r.width-.45,y=(e.clientY-r.top)*(size+.9)/r.height-.45
+ let best,dist=.46
+ for(let a of edges){let d=Math.hypot(x-(a.x+a.u)/2,y-(a.y+a.v)/2);if(d<dist){best=a;dist=d}}
+ if(best&&!best.p)drawEdge(best)}
+}
+function drawEdge(e){
+ e.p=turn;let got=0
+ for(let c of e.adj)if(c.sides.every(s=>s.p)){c.p=turn;points[turn]++;got++}
+ if(!got)turn=3-turn
+ if(points[1]+points[2]===size*size)done=points[1]===points[2]?'Gelijkspel':who(points[1]>points[2]?1:2)+' wint!'
+ showDots();queue()
+}
+function dotAI(){
+ let free=edges.filter(e=>!e.p),best=-Infinity,res
+ for(let e of free){let score=Math.random()
+ for(let c of e.adj){let n=c.sides.filter(s=>s.p).length;score+=n===3?100:n===2?-12:n}
+ if(score>best){best=score;res=e}}
+ return res
+}
+let field,rights,wins
+const lines=[]
+for(let i=0;i<42;i++)for(let d of [1,6,7,8]){
+ if(d===6&&i%7<3||(d===1||d===8)&&i%7>3||i+3*d>=42)continue
+ lines.push(range(4).map(n=>i+n*d))}
+function initFour(){field=Array(42).fill(0);rights=[false,flip,flip];wins=[];showFour();queue()}
+function falling(a,c){for(let i=35+c;i>=0;i-=7)if(!a[i])return i;return -1}
+function rotated(a){
+ let out=Array(42).fill(0)
+ for(let i=0;i<42;i++)if(a[i])out[falling(out,6-i%7)]=a[i]
+ return out
+}
+function won(a){return lines.filter(l=>a[l[0]]&&l.every(i=>a[i]===a[l[0]]))}
+function fourResult(a){
+ let w=won(a);if(!w.length)return a.includes(0)?0:3
+ return w.some(l=>a[l[0]]!==a[w[0][0]])?3:a[w[0][0]]
+}
+function showFour(drop=-1,offsets=null){
+ let holes='',pieces=''
+ for(let i=0;i<42;i++){
+ let x=i%7*50+25,y=Math.floor(i/7)*50+25
+ holes+=disc(x,y,21,'#122c83')+disc(x,y+2,19.5,'#fffaf0')
+ if(field[i]){
+ let f=offsets?offsets[i]:i===drop?-y-23:0
+ pieces+='<g '+(f?'class="drop" style="--fall:'+f+'px"':'')+'>'+disc(x,y,20,color(field[i]),'stroke="'+ink+'" stroke-width="1.6"')+disc(x-5,y-7,5,'#ffffff70')+(wins.some(l=>l.includes(i))?disc(x,y,13,'none','stroke="white" stroke-width="4"'):'')+'</g>'}}
+ renderPage(head()+turnDisplay()+'<div class="board" id="four">'+svg(holes+pieces,'0 0 350 300')+'</div>'+(again()||((flip?btn('turn','Draai 180°'+(rights[turn]?'':' · gebruikt'),'primary')+'<div class="scores">'+[1,2].map(p=>nameOf(p)+' · '+(rights[p]?'1 draai':'gebruikt')).join('')+'</div>':'')+'<p class="note">Tik op de kolom waarin je wilt spelen.</p>')),'play')
+ let b=app.querySelector('[data-a="turn"]');if(b)b.disabled=locked||!rights[turn]||ai&&turn!==start
+ $('four').onpointerup=e=>{if(locked||done||!e.isPrimary||ai&&turn!==start)return
+ let r=$('four').querySelector('svg').getBoundingClientRect()
+ let c=Math.floor((e.clientX-r.left)*7/r.width)
+ if(c>=0&&c<7&&falling(field,c)>=0)moveFour(c)}
+}
+function moveFour(c){
+ if(locked||done)return
+ let i=-1,offsets=null
+ function settle(){
+ let result=fourResult(field)
+ if(result){wins=won(field);done=result===3?'Gelijkspel':who(result)+' wint!'}
+ else turn=3-turn
+ locked=false;showFour(i,offsets);queue()
+ }
+ if(c===7){
+ if(!rights[turn])return
+ rights[turn]=false;locked=true
+ let b=$('four');b.animate([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:480,easing:'ease-in-out',fill:'forwards'})
+ timer=setTimeout(()=>{
+ let turned=field.slice().reverse();field=rotated(field);offsets=field.map((p,j)=>p?-50*range(6).filter(y=>!turned[7*y+j%7]).length:0)
+ settle()},480)
+ }else{i=falling(field,c);if(i<0)return;field[i]=turn;settle()}
+}
+function chooseFour(){
+ let bot=turn
+ function search(a,p,r,depth,lo,hi){
+ let result=fourResult(a)
+ if(result)return result===3?0:(result===bot?1:-1)*(100000+depth)
+ if(!depth){
+ let s=0
+ for(let l of lines){let x=0,y=0;for(let i of l)if(a[i]===bot)x++;else if(a[i])y++
+ if(!y)s+=[0,1,9,65][x];if(!x)s-=[0,1,10,75][y]}
+ return s}
+ let max=p===bot,best=max?-Infinity:Infinity,action
+ for(let c of [3,2,4,1,5,0,6,7]){
+ let b,rr=r
+ if(c===7){if(!r[p])continue;b=rotated(a);rr=r.slice();rr[p]=false}
+ else{let j=falling(a,c);if(j<0)continue;b=a.slice();b[j]=p}
+ let value=search(b,3-p,rr,depth-1,lo,hi)
+ if(max?value>best:value<best){best=value;action=c}
+ if(max)lo=Math.max(lo,best);else hi=Math.min(hi,best)
+ if(hi<=lo)break}
+ return depth===4?action:best}
+ return search(field,bot,rights,4,-Infinity,Infinity)
+}
+const dictionary=`bank been beer berg blad boek boer boom boot bord bron deur dorp eend eten golf goud gras haas hand hart hond hout huis iglo jong jurk kaas kast kist kiwi klok koek lamp land maan mand meer melk muis muts nest neus park peer poes raam roos rups slee soep spin stad ster stok touw trap trui tuin vaas verf voet vork vuur wind wolk zand zeep zout
+aarde appel beker blauw bloem bomen broek broer brood druif fiets fruit groen haven heide hemel hoofd ijsje kamer knoop kraag kraai kraan krant kreek lente lepel licht lucht markt mesje nacht oever paard plaat plank plant plein raket regen schat schil schip snoep speer steen stoel storm taart tafel tante trein vader visje vloer vogel wagen water woord worst zomer zwart
+ananas appels bakker ballon banaan bergen boeren buiten circus dakpan duinen eieren ganzen geitje geluid herfst heuvel hoepel honden honing jassen jaszak jongen kachel katten kersen keuken kikker kippen koffer kompas konijn kussen masker meisje moeder molens muizen muziek panter papier pennen ridder rivier schaar schild school schuur slakje sneeuw sokken stenen strand streep tanden tenten tijger toeter tomaat tunnel varken vijand vijver vissen walvis wereld winkel winter wolken wortel zwaard
+aardbei armband bloemen bloesem bruggen dolfijn drijven druppel duifjes grappen hekwerk ijsbeer kasteel kikkers knikker meester olifant ontbijt paarden paraplu plafond planten postbus potlood schepen schrift sleutel spiegel strepen trommel trompet venster vlieger vlinder zakdoek zaklamp zandbak zandpad zwembad zwemles
+avontuur badkamer bakfiets bladeren bloempot boterham duikboot eekhoorn fietspad geheimen handdoek handpalm juffrouw kapitein kastanje kinderen koelkast koningin krokodil lantaarn limonade moestuin potloden regenbui regenjas rugzakje schelpen schilder schoenen schommel speelbal sprongen tandarts telefoon vakantie vlinders voordeur waterput zandberg zeepaard zeilboot zonlicht
+aardappel appelboom badkamers boerderij bomenhuis boomgaard boterkoek brandweer dennenbos drinkglas fietswiel gordijnen ijsblokje jaszakken kaasplank klapstoel kleerkast komkommer kruiwagen lampenkap lichtknop notenboom olifanten ooievaars perenboom postzegel regenboog schaatsen schatkist schildpad schooltas sneeuwbal speelgoed televisie theekopje tuinbroek tuinslang tuinstoel vliegreis vliegtuig vogelkooi vuurtoren wandelpad waterfles windmolen winterjas woonkamer zakdoeken zandloper zeehonden
+boekenkast boomtakken brandalarm dierentuin eierkoeken herfstblad huisdieren kamerplant kleurplaat luchtkoker nachtegaal pannenkoek pepernoten raamkozijn regenwater scheepsbel schilderen schilderij schoolboek slaapkamer spinnenweb tafelkleed trampoline tuinhekjes verjaardag wachtkamer waterkraan waterlelie watermolen zandkorrel zomeravond zonnebloem`.toUpperCase().split(/\s+/)
+let lengthChoice=6,secret='',shown=[],errors=0,pool=[]
+function wordSetup(){
+ secret='';pool=[]
+ renderPage(head()+'<div class="box">'+art(1)+'<h2>Kies een geheim woord</h2><p>Laat de ander even wegkijken. Kies de lengte en vul zelf een woord in of probeer de woorden uit de lijst.</p></div><div class="label">Aantal letters</div><div class="lengths">'+range(7).map(i=>btn('len'+(i+4),i+4,lengthChoice===i+4?'picked':'')).join('')+'</div><input id="word" aria-label="Geheim woord" maxlength="'+lengthChoice+'" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="'+lengthChoice+' letters">'+btn('random','Willekeurig woord')+'<p id="count" aria-live="polite"></p>'+btn('accept','✓  Woord bevestigen','primary push'))
+ $('word').oninput=validate;validate()
+}
+function validate(){
+ let w=$('word').value.toUpperCase().trim(),ok=/^[A-Z]+$/.test(w)&&w.length===lengthChoice
+ $('count').textContent=ok?'Klaar om te spelen.':'Vul '+lengthChoice+' letters in, zonder spaties of leestekens.'
+ app.querySelector('[data-a="accept"]').disabled=!ok
+ return ok
+}
+function randomWord(){
+ if(!pool.length)pool=dictionary.filter(w=>w.length===lengthChoice)
+ let w=pick(pool.filter(w=>w!==$('word').value))||pool[0]
+ pool.splice(pool.indexOf(w),1);$('word').value=w;validate()
+}
+const parts=['M10 151H147','M32 151V10','M32 10H107','M32 40L63 10','M107 10V32','head','M107 64V105','M107 75L83 93','M107 75L131 93','M107 105L86 134','M107 105L128 134']
+function startWord(){shown=Array(secret.length).fill(false);errors=0;drawWord()}
+function drawWord(){
+ done=errors===parts.length?'Helaas, het woord was '+secret:shown.every(Boolean)?'Goed geraden!':''
+ let img=parts.map((d,i)=>'<g opacity="'+(i<errors?1:.085)+'" stroke="'+ink+'" fill="none" stroke-width="5" stroke-linecap="round">'+(d==='head'?disc(107,48,16,'none'):'<path d="'+d+'"/>')+'</g>').join('')
+ renderPage(head()+'<div class="status">'+(done||errors+' van '+parts.length+' fouten')+'</div><svg class="gallows" viewBox="0 0 160 160">'+img+'</svg><div class="letters">'+shown.map((yes,i)=>'<button aria-label="Letter '+(i+1)+'" data-a="letter'+i+'" '+(yes||done?'disabled':'')+'>'+(yes||done?secret[i]:'_')+'</button>').join('')+'</div>'+(done?btn('setup','Nieuw woord','primary'):('<p>Tik op het vakje van de juiste letter. Komt die vaker voor? Tik dan elk bijbehorend vakje aan.</p>'+btn('wrong','FOUT','wrong')+btn('peek','Houd vast om het woord te zien'))),'play')
+ let peek=app.querySelector('[data-a="peek"]')
+ if(peek){
+ peek.onpointerdown=e=>{peek.setPointerCapture(e.pointerId);peek.textContent=secret}
+ peek.onpointercancel=peek.onpointerup=peek.onlostpointercapture=()=>peek.textContent='Houd vast om het woord te zien'
+ peek.oncontextmenu=e=>e.preventDefault()}
+}
+function navigate(a){
+ if(active&&!done){dest=a;modal.showModal();return}
+ a==='home'?showHome():setup()
+}
+$('stay').onclick=()=>modal.close()
+$('leave').onclick=()=>{modal.close();dest==='home'?showHome():setup()}
+app.onclick=e=>{
+ let a=e.target.closest('button')?.dataset.a;if(!a)return
+ if(a==='home'||a==='setup')return navigate(a)
+ if(a.startsWith('open')){kind=+a.slice(4);setup();return}
+ if(a==='go')return run()
+ if(a==='turn'){if(!locked&&(!ai||turn===start))moveFour(7);return}
+ if(a==='random')return randomWord()
+ if(a==='accept'&&validate()){secret=$('word').value.toUpperCase().trim();run();return}
+ if(a==='wrong'){errors++;drawWord();return}
+ if(a.startsWith('letter')){shown[+a.slice(6)]=true;drawWord();return}
+ if(a==='peek')return
+ if(a.startsWith('ai'))ai=!!+a.slice(2)
+ if(a.startsWith('size'))size=[3,5,8][+a.slice(4)]
+ if(a.startsWith('start'))start=1+ +a.slice(5)
+ if(a.startsWith('variant'))flip=!!+a.slice(7)
+ if(a.startsWith('len'))lengthChoice=+a.slice(3)
+ setup()
+}
+showHome()
+</script></body></html>
