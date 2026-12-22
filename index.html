@@ -90,7 +90,7 @@ function choices(a,items,sel){return '<div class="row">'+items.map((s,i)=>btn(a+
 function setup(){
  active=false;clearTimeout(timer);locked=false
  if(kind===1)return wordSetup()
- renderPage(head()+'<div class="box">'+art(kind)+'<p>'+(kind===0?'Tik tussen twee stippen om een lijn te zetten. Sluit je een vakje, dan krijg je een punt en mag je nog eens. De meeste vakjes winnen.':'Tik op een kolom. Maak als eerste een lijn van vier, horizontaal, verticaal of schuin.')+'</p></div><div class="label">Tegen wie speel je?</div>'+choices('ai',['Samen','Computer'],+ai)+'<div class="label">'+(kind===0?'Aantal vakjes':'Spelvariant')+'</div>'+(kind===0?choices('size',['3 × 3','5 × 5','8 × 8'],[3,5,8].indexOf(size)):choices('variant',['Klassiek','Ondersteboven'],+flip)+(flip?'<p>Iedere speler mag één keer draaien in plaats van een schijf te plaatsen. Na de halve draai vallen alle schijven naar beneden.</p>':''))+'<div class="label">'+(ai?'Jij begint. Kies je kleur.':'Welke kleur begint?')+'</div>'+choices('start',[1,2].map(p=>'<i class="dot" style="background:'+color(p)+'"></i>'+nameOf(p)),start-1)+btn('go','Start spel','primary push'))
+ renderPage(head()+'<div class="box">'+art(kind)+'<p>'+(kind===0?'Tik tussen twee stippen om een lijn te zetten. Sluit je een vakje, dan krijg je een punt en mag je nog eens. De meeste vakjes winnen.':'Tik op een kolom. Maak als eerste een lijn van vier, horizontaal, verticaal of schuin.')+'</p></div><div class="label">Tegen wie speel je?</div>'+choices('ai',['Samen','Computer'],+ai)+'<div class="label">'+(kind===0?'Aantal vakjes':'Spelvariant')+'</div>'+(kind===0?choices('size',['3 × 3','5 × 5','8 × 8','10 × 10'],[3,5,8,10].indexOf(size)):choices('variant',['Klassiek','Ondersteboven'],+flip)+(flip?'<p>Elke beurt kies je tussen een schijf plaatsen en één keer draaien. Je mag zo vaak draaien als je wilt per potje. Na de halve draai vallen alle schijven naar beneden.</p>':''))+'<div class="label">'+(ai?'Jij begint. Kies je kleur.':'Welke kleur begint?')+'</div>'+choices('start',[1,2].map(p=>'<i class="dot" style="background:'+color(p)+'"></i>'+nameOf(p)),start-1)+btn('go','Start spel','primary push'))
 }
 function run(){clearTimeout(timer);active=true;done=locked=false;turn=start;if(kind===0)initDots();else if(kind===2)initFour();else startWord()}
 function turnDisplay(){return '<div class="status">'+(done?done:who(turn)+(ai&&turn!==start?' denkt…':' aan zet'))+'</div>'}
@@ -135,12 +135,12 @@ function dotAI(){
  if(score>best){best=score;res=e}}
  return res
 }
-let field,rights,wins
+let field,wins
 const lines=[]
 for(let i=0;i<42;i++)for(let d of [1,6,7,8]){
  if(d===6&&i%7<3||(d===1||d===8)&&i%7>3||i+3*d>=42)continue
  lines.push(range(4).map(n=>i+n*d))}
-function initFour(){field=Array(42).fill(0);rights=[false,flip,flip];wins=[];showFour();queue()}
+function initFour(){field=Array(42).fill(0);wins=[];showFour();queue()}
 function falling(a,c){for(let i=35+c;i>=0;i-=7)if(!a[i])return i;return -1}
 function rotated(a){
  let out=Array(42).fill(0)
@@ -160,8 +160,8 @@ function showFour(drop=-1,offsets=null){
  if(field[i]){
  let f=offsets?offsets[i]:i===drop?-y-23:0
  pieces+='<g '+(f?'class="drop" style="--fall:'+f+'px"':'')+'>'+disc(x,y,20,color(field[i]),'stroke="'+ink+'" stroke-width="1.6"')+disc(x-5,y-7,5,'#ffffff70')+(wins.some(l=>l.includes(i))?disc(x,y,13,'none','stroke="white" stroke-width="4"'):'')+'</g>'}}
- renderPage(head()+turnDisplay()+'<div class="board" id="four">'+svg(holes+pieces,'0 0 350 300')+'</div>'+(again()||((flip?btn('turn','Draai 180°'+(rights[turn]?'':' · gebruikt'),'primary')+'<div class="scores">'+[1,2].map(p=>nameOf(p)+' · '+(rights[p]?'1 draai':'gebruikt')).join('')+'</div>':'')+'<p class="note">Tik op de kolom waarin je wilt spelen.</p>')),'play')
- let b=app.querySelector('[data-a="turn"]');if(b)b.disabled=locked||!rights[turn]||ai&&turn!==start
+ renderPage(head()+turnDisplay()+'<div class="board" id="four">'+svg(holes+pieces,'0 0 350 300')+'</div>'+(again()||((flip?btn('turn','Draai 180°','primary')+'<div class="scores">Draaien telt als je zet.</div>':'')+'<p class="note">Tik op de kolom waarin je wilt spelen.</p>')),'play')
+ let b=app.querySelector('[data-a="turn"]');if(b)b.disabled=locked||!flip||ai&&turn!==start
  $('four').onpointerup=e=>{if(locked||done||!e.isPrimary||ai&&turn!==start)return
  let r=$('four').querySelector('svg').getBoundingClientRect()
  let c=Math.floor((e.clientX-r.left)*7/r.width)
@@ -177,8 +177,8 @@ function moveFour(c){
  locked=false;showFour(i,offsets);queue()
  }
  if(c===7){
- if(!rights[turn])return
- rights[turn]=false;locked=true
+ if(!flip)return
+ locked=true;app.querySelector('[data-a="turn"]').disabled=true
  let b=$('four');b.animate([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:480,easing:'ease-in-out',fill:'forwards'})
  timer=setTimeout(()=>{
  let turned=field.slice().reverse();field=rotated(field);offsets=field.map((p,j)=>p?-50*range(6).filter(y=>!turned[7*y+j%7]).length:0)
@@ -187,7 +187,7 @@ function moveFour(c){
 }
 function chooseFour(){
  let bot=turn
- function search(a,p,r,depth,lo,hi){
+ function search(a,p,depth,lo,hi){
  let result=fourResult(a)
  if(result)return result===3?0:(result===bot?1:-1)*(100000+depth)
  if(!depth){
@@ -197,15 +197,15 @@ function chooseFour(){
  return s}
  let max=p===bot,best=max?-Infinity:Infinity,action
  for(let c of [3,2,4,1,5,0,6,7]){
- let b,rr=r
- if(c===7){if(!r[p])continue;b=rotated(a);rr=r.slice();rr[p]=false}
+ let b
+ if(c===7){if(!flip)continue;b=rotated(a)}
  else{let j=falling(a,c);if(j<0)continue;b=a.slice();b[j]=p}
- let value=search(b,3-p,rr,depth-1,lo,hi)
+ let value=search(b,3-p,depth-1,lo,hi)
  if(max?value>best:value<best){best=value;action=c}
  if(max)lo=Math.max(lo,best);else hi=Math.min(hi,best)
  if(hi<=lo)break}
  return depth===4?action:best}
- return search(field,bot,rights,4,-Infinity,Infinity)
+ return search(field,bot,4,-Infinity,Infinity)
 }
 const dictionary=`bank been beer berg blad boek boer boom boot bord bron deur dorp eend eten golf goud gras haas hand hart hond hout huis iglo jong jurk kaas kast kist kiwi klok koek lamp land maan mand meer melk muis muts nest neus park peer poes raam roos rups slee soep spin stad ster stok touw trap trui tuin vaas verf voet vork vuur wind wolk zand zeep zout
 aarde appel beker blauw bloem bomen broek broer brood druif fiets fruit groen haven heide hemel hoofd ijsje kamer knoop kraag kraai kraan krant kreek lente lepel licht lucht markt mesje nacht oever paard plaat plank plant plein raket regen schat schil schip snoep speer steen stoel storm taart tafel tante trein vader visje vloer vogel wagen water woord worst zomer zwart
@@ -261,7 +261,7 @@ app.onclick=e=>{
  if(a.startsWith('letter')){shown[+a.slice(6)]=true;drawWord();return}
  if(a==='peek')return
  if(a.startsWith('ai'))ai=!!+a.slice(2)
- if(a.startsWith('size'))size=[3,5,8][+a.slice(4)]
+ if(a.startsWith('size'))size=[3,5,8,10][+a.slice(4)]
  if(a.startsWith('start'))start=1+ +a.slice(5)
  if(a.startsWith('variant'))flip=!!+a.slice(7)
  if(a.startsWith('len'))lengthChoice=+a.slice(3)
